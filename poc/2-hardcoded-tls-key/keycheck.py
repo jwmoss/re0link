@@ -7,9 +7,7 @@
 
   uv run keycheck.py <firmware.zip|firmware.pak|dir> [...]
 
-Extracts pak sections and squashfs/UBI filesystems, then prints the md5 of
-every self.key / self.crt found. Requires unzip, unsquashfs,
-ubireader_extract_file.
+Prints the md5 of every self.key / self.crt found. Requires unsquashfs.
 """
 import hashlib
 import os
@@ -18,6 +16,9 @@ import struct
 import subprocess
 import sys
 import tempfile
+
+PEB, DATA = 131072, 4096
+LEB = PEB - DATA
 
 
 def md5(path):
@@ -47,9 +48,11 @@ def sections(data):
     return best[1]
 
 
-def unsquash(path, dest):
-    return subprocess.run(["unsquashfs", "-q", "-n", "-d", dest, path],
-                          capture_output=True).returncode == 0
+def ubi_to_squashfs(ubi):
+    out = bytearray()
+    for peb in range(2, len(ubi) // PEB):
+        out += ubi[peb * PEB + DATA:peb * PEB + DATA + LEB]
+    return bytes(out)
 
 
 def keys(root):
@@ -63,40 +66,28 @@ def keys(root):
 def check(path, wd):
     if os.path.isdir(path):
         keys(path)
-        return
-    if path.lower().endswith(".zip"):
+    elif path.lower().endswith(".zip"):
         d = os.path.join(wd, "z")
         os.makedirs(d, exist_ok=True)
         subprocess.run(["unzip", "-o", "-q", path, "-d", d], capture_output=True)
         for dp, _, fs in os.walk(d):
             for fn in fs:
                 check(os.path.join(dp, fn), wd)
-        return
-    data = open(path, "rb").read()
-    for name, off, size in sections(data):
-        blob = data[off:off + size]
-        if blob[:4] not in (b"hsqs", b"UBI#", b"UBI!"):
-            continue
-        sec = os.path.join(wd, "sec")
-        open(sec, "wb").write(blob)
-        dest = os.path.join(wd, "x")
-        shutil.rmtree(dest, ignore_errors=True)
-        if blob[:4] == b"hsqs":
-            if unsquash(sec, dest):
+    else:
+        data = open(path, "rb").read()
+        for name, off, size in sections(data):
+            blob = data[off:off + size]
+            if blob[:4] == b"UBI#" or blob[:4] == b"UBI!":
+                blob = ubi_to_squashfs(blob)
+            if blob[:4] != b"hsqs":
+                continue
+            sq = os.path.join(wd, "sec.sqsh")
+            open(sq, "wb").write(blob)
+            dest = os.path.join(wd, "x")
+            shutil.rmtree(dest, ignore_errors=True)
+            if subprocess.run(["unsquashfs", "-q", "-n", "-d", dest, sq],
+                              capture_output=True).returncode == 0:
                 keys(dest)
-        else:
-            u = os.path.join(wd, "u")
-            shutil.rmtree(u, ignore_errors=True)
-            subprocess.run(["ubireader_extract_file", "-k", "-o", u, sec],
-                           capture_output=True)
-            for dp, _, fs in os.walk(u):
-                for fn in fs:
-                    fp = os.path.join(dp, fn)
-                    if open(fp, "rb").read(4) == b"hsqs":
-                        d2 = os.path.join(wd, "x2")
-                        shutil.rmtree(d2, ignore_errors=True)
-                        if unsquash(fp, d2):
-                            keys(d2)
 
 
 def main():
