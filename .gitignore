@@ -1,0 +1,7 @@
+firmware/
+*.pak
+*.zip
+*.squashfs
+*.ubi
+__pycache__/
+.DS_Store
