@@ -5,3 +5,4 @@ firmware/
 *.ubi
 __pycache__/
 .DS_Store
+/ttd
