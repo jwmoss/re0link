@@ -62,10 +62,6 @@ On the shared TLS key:
 >
 > When users choose to enable HTTPS, the system explicitly warns them of the potential security risks and recommends that they upload and use their own private certificates.
 
-## Notes to Reolink
-
-The upgrade API does need admin credentials, but it is reached over the network — I did it over the network. The "cannot be uploaded remotely" point ignores the session-token path, a MITM position during an update, and a compromised update channel. There is also no anti-rollback. Default-off HTTPS lowers exposure but does not fix the shared key once enabled.
-
 ## Layout
 
 ```
