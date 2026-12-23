@@ -14,17 +14,9 @@ anti-rollback).
 Target: E1 Pro, hardware `IPC_NT1NA45MP`, firmware `v3.1.0.4417_2412122130`
 (Novatek NA51089, Linux 4.19.91).
 
-`root.py` rebuilds the stock pak's `app` partition with a 1 KB static telnetd
-and uploads it through the normal authenticated `Upgrade` API:
-
-```bash
-uv run poc/1-unsigned-firmware/root.py <stock.pak> <camera-ip> <admin-password>
-sleep 60
-nc <camera-ip> 23   # uid=0(root)
-```
-
-The camera stays fully functional. Needs `mksquashfs`, `unsquashfs`, and
-`ubinize` (mtd-utils).
+`pak.py` rebuilds the stock pak's `app` partition with a 1 KB static telnetd
+(`ttd.c`) started from `vg_boot.sh`. Section 3 flashes it over Baichuan; the
+camera stays fully functional.
 
 ## 2. Shared TLS key (CWE-321)
 
@@ -70,9 +62,7 @@ author.
 
 ```
 poc/1-unsigned-firmware/
-  root.py        one command: extract, inject, repack, upload
-  pak.py         pak list / extract / build (swap app, fix CRC)
-  pwn_upload.py  login + UpgradePrepare + chunked Upgrade
+  pak.py         pak list / extract / build (swap app, fix CRC) + build_pwn (backdoor)
   ttd.c, ttd     1 KB static ARM telnetd
 poc/2-hardcoded-tls-key/
   keycheck.py    print the TLS key md5 from a local firmware image
@@ -81,6 +71,6 @@ poc/3-baichuan-chain/
   root9000.py       probe or root over Baichuan (port 9000 only)
 ```
 
-Requires Python 3 with `requests`. Finding 1 also needs `mksquashfs`,
-`unsquashfs`, and `ubinize` (mtd-utils); finding 2 needs `unsquashfs` and
-`unzip`. Finding 3 declares `pycryptodome` inline.
+Building the pak needs `mksquashfs`, `unsquashfs`, and `ubinize` (mtd-utils);
+finding 2 needs `unsquashfs` and `unzip`. Finding 3 declares `pycryptodome`
+inline.
