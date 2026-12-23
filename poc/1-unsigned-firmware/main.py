@@ -5,9 +5,10 @@
 # ///
 """Reolink E1 Pro (NT1) .pak tool.
 
-  pak.py list <stock.pak>
-  pak.py extract <stock.pak> <outdir>
-  pak.py build <stock.pak> <app.ubi> <out.pak>
+  main.py list <stock.pak>
+  main.py extract <stock.pak> <outdir>
+  main.py build <stock.pak> <app.ubi> <out.pak>
+  main.py build-pwn <stock.pak> <out.pak>   (rebuild app with the telnetd backdoor)
 
 CRC scheme (validated byte-for-byte against the stock pak):
   field@+4 = crc32_raw(data[0x728:] + u32_le(2) + header[0xC:0x34C])
@@ -148,6 +149,8 @@ def main():
                 print(name, hex(off), size)
     elif cmd == "build":
         build(sys.argv[2], sys.argv[3], sys.argv[4])
+    elif cmd == "build-pwn":
+        build_pwn(sys.argv[2], sys.argv[3])
     else:
         print(__doc__)
 
