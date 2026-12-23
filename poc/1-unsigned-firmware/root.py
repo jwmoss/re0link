@@ -25,6 +25,7 @@ import pak  # noqa: E402
 from pwn_upload import upload  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# UBI geometry of the app volume: 128 KiB erase block, 4 KiB header per block.
 PEB, DATA = 131072, 4096
 LEB = PEB - DATA
 NEWVER = "4419_8888888888"

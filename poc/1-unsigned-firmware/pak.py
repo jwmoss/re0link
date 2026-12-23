@@ -22,6 +22,12 @@ APP_OFF, APP_SIZE = 0xfe25e0, 0xa20000
 
 
 def sections(data):
+    """Return [(name, version, offset, size)] for the header's 0x40-byte records.
+
+    Records start at 0x0C. The offset/size fields sit at +0x34 in some builds
+    and +0x38 in others, so try both and keep the base whose offsets chain
+    end-to-end (b.offset == a.offset + a.size).
+    """
     best = None
     for fb in (0x34, 0x38):
         es = []

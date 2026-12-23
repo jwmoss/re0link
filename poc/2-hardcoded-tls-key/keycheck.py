@@ -30,6 +30,11 @@ def md5(path):
 
 
 def sections(data):
+    """Return [(name, offset, size)] for a pak header, or [] if not a pak.
+
+    Same 0x40-byte records as poc/1-unsigned-firmware/pak.py; try both field
+    bases (+0x34, +0x38) and keep the one whose offsets chain end-to-end.
+    """
     if data[:4] != b"\x13\x59\x72\x32":
         return []
     best = None
