@@ -32,7 +32,19 @@ uv run main.py tls <image>                       # TLS key md5
 uv run main.py pak list|extract|build <pak> ...  # pak tool
 ```
 
-Building needs `mksquashfs`, `unsquashfs`, and `ubinize` (mtd-utils) plus an
-ARM cross-compiler (`arm-linux-gnueabihf-gcc`, or set `CC`) for the `ttd`
-payload; `main.py` declares `pycryptodome`. Baichuan framing/crypto ported from
+## Payload
+
+`ttd` is a 1 KB static ARM telnetd (`ttd.c`) that runs at boot and serves a
+root shell on port 23. `main.py` builds it on first use; to build it manually:
+
+```bash
+arm-linux-gnueabihf-gcc -nostdlib -static -Os -s -fno-ident -Wl,--build-id=none -o ttd ttd.c
+```
+
+A prebuilt `ttd` is attached to the [latest release](https://github.com/jwmoss/re0link/releases/latest)
+for hosts without an ARM cross-compiler.
+
+Building needs `mksquashfs`, `unsquashfs`, and `ubinize` (mtd-utils) plus the
+cross-compiler (`arm-linux-gnueabihf-gcc`, or set `CC`); `main.py` declares
+`pycryptodome`. Baichuan framing/crypto ported from
 [reolink_aio](https://github.com/starkillerOG/reolink_aio) (MIT).

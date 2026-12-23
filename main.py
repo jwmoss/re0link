@@ -146,11 +146,12 @@ def squashfs_to_ubi(sq, out):
 
 
 def build_ttd():
-    """Compile the static ARM telnetd from ttd.c."""
+    """Return the ttd payload, compiling it from ttd.c if not already present."""
     ttd = os.path.join(HERE, "ttd")
-    subprocess.run([os.environ.get("CC", "arm-linux-gnueabihf-gcc"),
-                    "-nostdlib", "-static", "-Os", "-s", "-fno-ident",
-                    "-Wl,--build-id=none", "-o", ttd, os.path.join(HERE, "ttd.c")], check=True)
+    if not os.path.exists(ttd):
+        subprocess.run([os.environ.get("CC", "arm-linux-gnueabihf-gcc"),
+                        "-nostdlib", "-static", "-Os", "-s", "-fno-ident",
+                        "-Wl,--build-id=none", "-o", ttd, os.path.join(HERE, "ttd.c")], check=True)
     return ttd
 
 
