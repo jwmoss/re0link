@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["pycryptodome", "requests"]
+# dependencies = ["pycryptodome"]
 # ///
 """Root a factory-fresh Reolink E1 Pro over port 9000 (Baichuan) only.
 
@@ -32,7 +32,7 @@ import zipfile
 from Crypto.Cipher import AES
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "1-unsigned-firmware"))
-import root  # noqa: E402  (build helpers; needs mksquashfs/unsquashfs/ubinize)
+import pak  # noqa: E402  (build helpers; needs mksquashfs/unsquashfs/ubinize)
 
 MAGIC = bytes.fromhex("f0debc0a")
 XML_KEY = [0x1F, 0x2D, 0x3C, 0x4B, 0x5A, 0x69, 0x78, 0xFF]
@@ -226,7 +226,7 @@ def download_stock_pak(hardware, model, dest_dir):
 def pwn_name(stock):
     """Bump the stock pak filename's version so the updater flashes it."""
     parts = os.path.basename(stock).split(".")
-    parts[1] = root.NEWVER
+    parts[1] = pak.NEWVER
     return ".".join(parts)
 
 
@@ -269,7 +269,7 @@ def main():
                 stock = download_stock_pak(xml_value(info, "hardwareVersion"),
                                            xml_value(info, "name"), wd)
             pwn = os.path.join(wd, "pwn.pak")
-            root.build(stock, pwn)
+            pak.build_pwn(stock, pwn)
             print(f"uploading as {pwn_name(stock)}")
             bc.upload_firmware(open(pwn, "rb").read(), pwn_name(stock))
     finally:

@@ -10,7 +10,7 @@
 import os
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "1-unsigned-firmware"))
-import root  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "1-unsigned-firmware"))
+import pak  # noqa: E402
 
-root.build(sys.argv[1], sys.argv[2])
+pak.build_pwn(sys.argv[1], sys.argv[2])
