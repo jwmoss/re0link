@@ -66,27 +66,6 @@ The Baichuan framing and crypto are ported from
 [reolink_aio](https://github.com/starkillerOG/reolink_aio) (MIT). Thanks to its
 author.
 
-## Vendor response
-
-On the unsigned firmware:
-
-> This is a known matter within our team, and we plan to further improve the
-> firmware signature verification mechanism in future updates.
->
-> Regarding the severity assessment, we do not agree with the rating proposed
-> in your report. An attacker would first need to obtain administrator
-> privileges, and firmware packages cannot be uploaded remotely. Based on our
-> internal assessment, we classify this matter as a low-severity security
-> issue.
-
-On the shared TLS key:
-
-> The HTTPS functionality on Reolink devices is disabled by default.
->
-> When users choose to enable HTTPS, the system explicitly warns them of the
-> potential security risks and recommends that they upload and use their own
-> private certificates.
-
 ## Layout
 
 ```
