@@ -1,7 +1,7 @@
 # re0link
 
-Two Reolink firmware bugs, reported to Reolink in December 2026. Both
-reproduce from public firmware; the first also runs live against an E1 Pro.
+Two Reolink firmware bugs, reported to Reolink in December 2026, plus an
+out-of-the-box root chain. All reproduce from public firmware.
 
 ## 1. Unsigned firmware update (CWE-347)
 
@@ -42,6 +42,30 @@ uv run poc/2-hardcoded-tls-key/keycheck.py <firmware.zip|firmware.pak|dir>
 Same class as CVE-2022-21199 (a 2016 key). That fix moved the key out of the
 webroot but kept it hardcoded, and the replacement is shared fleet-wide too.
 
+## 3. Out-of-the-box root over port 9000 (Baichuan)
+
+A factory-fresh E1 Pro has no admin password set and every service port
+disabled; only TCP 9000 (the Baichuan protocol) is open. `admin` logs in with
+an empty password, and the camera accepts the unsigned `.pak` through Baichuan
+cmd 67 (`ConfigFileInfo` + binary chunks), the same CRC-only updater as the
+HTTP path. No HTTP and no password change needed.
+
+Build the modified pak from stock, then upload it:
+
+```bash
+uv run poc/3-baichuan-chain/build_pwn_pak.py <stock.pak> pwn.pak
+uv run poc/3-baichuan-chain/root9000.py root <camera-ip> pwn.pak
+sleep 60
+nc <camera-ip> 23   # uid=0(root)
+```
+
+`uv run poc/3-baichuan-chain/root9000.py probe <camera-ip>` does a read-only
+login and prints `VersionInfo`.
+
+The Baichuan framing and crypto are ported from
+[reolink_aio](https://github.com/starkillerOG/reolink_aio) (MIT). Thanks to its
+author.
+
 ## Vendor response
 
 On the unsigned firmware:
@@ -73,8 +97,11 @@ poc/1-unsigned-firmware/
   ttd.c, ttd     1 KB static ARM telnetd
 poc/2-hardcoded-tls-key/
   keycheck.py    print the TLS key md5 from a local firmware image
+poc/3-baichuan-chain/
+  build_pwn_pak.py  build the backdoored pak from the stock pak
+  root9000.py       probe or root over Baichuan (port 9000 only)
 ```
 
 Requires Python 3 with `requests`. Finding 1 also needs `mksquashfs`,
 `unsquashfs`, and `ubinize` (mtd-utils); finding 2 needs `unsquashfs` and
-`unzip`.
+`unzip`. Finding 3 declares `pycryptodome` inline.
