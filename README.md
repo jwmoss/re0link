@@ -40,11 +40,13 @@ Every image ships the same RSA key and self-signed cert (`CN=CERTIFICATE`, gener
 
 Same class as CVE-2022-21199 (an older 2016 key). That fix moved the key out of the webroot but kept it hardcoded, and the replacement was itself shared fleet-wide.
 
-```bash
-uv run poc/2-hardcoded-tls-key/sweep.py --workers 6
-```
+Download any firmware image from Reolink's download center and point the script at it:
 
-Or check one image by hand: extract the firmware, `md5sum self.key`.
+```bash
+python3 poc/2-hardcoded-tls-key/keycheck.py firmware.zip
+# 0206283fd94ad3e524faa22252522433  self.key
+# 1c894c5bbcdbed405867f50e1f559d36  self.crt
+```
 
 ## Vendor response
 
@@ -72,7 +74,7 @@ poc/1-unsigned-firmware/
   pwn_upload.py  login + UpgradePrepare + chunked Upgrade
   ttd.c, ttd     1 KB static ARM telnetd
 poc/2-hardcoded-tls-key/
-  sweep.py       fleet-wide key sweep
+  keycheck.py    print the TLS key md5 from a local firmware image
 ```
 
 Requires `unsquashfs`, `ubireader_extract_file`, `unzip`, and Python 3 with `requests`.
