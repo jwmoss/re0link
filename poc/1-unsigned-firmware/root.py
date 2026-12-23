@@ -75,14 +75,8 @@ def inject(tree):
         json.dump(v, open(vj, "w"), indent=4)
 
 
-def main():
-    stock, ip, password = sys.argv[1], sys.argv[2], sys.argv[3]
-    name = sys.argv[4] if len(sys.argv) > 4 else None
-    if name is None:
-        parts = os.path.basename(stock).split(".")
-        parts[1] = NEWVER
-        name = ".".join(parts)
-
+def build(stock, out):
+    """Rebuild the stock pak's app partition with the telnetd backdoor."""
     wd = tempfile.mkdtemp(prefix="re0link_")
     try:
         data = open(stock, "rb").read()
@@ -101,9 +95,23 @@ def main():
                         "-all-root", "-noappend", "-quiet"], check=True)
         new_ubi = os.path.join(wd, "new.ubi")
         squashfs_to_ubi(new_sq, new_ubi)
+        pak.build(stock, new_ubi, out)
+    finally:
+        shutil.rmtree(wd, ignore_errors=True)
 
+
+def main():
+    stock, ip, password = sys.argv[1], sys.argv[2], sys.argv[3]
+    name = sys.argv[4] if len(sys.argv) > 4 else None
+    if name is None:
+        parts = os.path.basename(stock).split(".")
+        parts[1] = NEWVER
+        name = ".".join(parts)
+
+    wd = tempfile.mkdtemp(prefix="re0link_")
+    try:
         pwn = os.path.join(wd, "pwn.pak")
-        pak.build(stock, new_ubi, pwn)
+        build(stock, pwn)
         print(f"pak filename: {name}")
         upload(ip, password, pwn, name)
     finally:
