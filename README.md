@@ -32,6 +32,7 @@ uv run main.py tls <image>                       # TLS key md5
 uv run main.py pak list|extract|build <pak> ...  # pak tool
 ```
 
-Building needs `mksquashfs`, `unsquashfs`, and `ubinize` (mtd-utils);
-`main.py` declares `pycryptodome`. Baichuan framing/crypto ported from
+Building needs `mksquashfs`, `unsquashfs`, and `ubinize` (mtd-utils) plus an
+ARM cross-compiler (`arm-linux-gnueabihf-gcc`, or set `CC`) for the `ttd`
+payload; `main.py` declares `pycryptodome`. Baichuan framing/crypto ported from
 [reolink_aio](https://github.com/starkillerOG/reolink_aio) (MIT).
