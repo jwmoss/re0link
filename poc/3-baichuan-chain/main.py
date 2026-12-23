@@ -5,8 +5,8 @@
 # ///
 """Root a factory-fresh Reolink E1 Pro over port 9000 (Baichuan) only.
 
-  uv run root9000.py probe <camera-ip>
-  uv run root9000.py root  <camera-ip> [stock.pak]
+  uv run main.py probe <camera-ip>
+  uv run main.py root  <camera-ip> [stock.pak]
 
 `root` logs in as admin with the blank factory password, downloads the
 matching stock firmware from Reolink's download center (unless a stock.pak is
@@ -31,8 +31,18 @@ import zipfile
 
 from Crypto.Cipher import AES
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "1-unsigned-firmware"))
-import pak  # noqa: E402  (build helpers; needs mksquashfs/unsquashfs/ubinize)
+def _load_pak():
+    """Load poc/1's main.py as the shared pak build library."""
+    import importlib.util
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                        "1-unsigned-firmware", "main.py")
+    spec = importlib.util.spec_from_file_location("re0link_pak", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+pak = _load_pak()
 
 MAGIC = bytes.fromhex("f0debc0a")
 XML_KEY = [0x1F, 0x2D, 0x3C, 0x4B, 0x5A, 0x69, 0x78, 0xFF]
