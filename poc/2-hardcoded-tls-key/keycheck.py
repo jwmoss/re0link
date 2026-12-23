@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = []
+# ///
 """Find the hardcoded TLS key in a local Reolink firmware image.
 
-  python3 keycheck.py <firmware.zip|firmware.pak|dir> [...]
+  uv run keycheck.py <firmware.zip|firmware.pak|dir> [...]
 
 Extracts pak sections and squashfs/UBI filesystems, then prints the md5 of
 every self.key / self.crt found. Requires unzip, unsquashfs,

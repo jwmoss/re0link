@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = []
+# ///
 """Reolink E1 Pro (NT1) .pak tool.
 
   pak.py list <stock.pak>

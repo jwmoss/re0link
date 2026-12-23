@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["requests"]
+# ///
 """Reolink pak upload per reolink_aio protocol: filename=name&uuid&seq&total."""
 import requests, sys, time, uuid as uuidlib
 
