@@ -456,10 +456,11 @@ def cmd_tls(args):
 def cmd_root(args):
     ip = args[0]
     stock = args[1] if len(args) > 1 else None
+    password = os.environ.get("REOLINK_PASSWORD", "")
     bc = Baichuan(ip)
     bc.connect()
     try:
-        bc.login("admin", "")
+        bc.login("admin", password)
         info = bc.send(80, enc_type="aes")
         with tempfile.TemporaryDirectory(prefix="re0link_") as wd:
             if stock is None:
@@ -480,7 +481,7 @@ def cmd_probe(args):
     bc = Baichuan(args[0])
     bc.connect()
     try:
-        bc.login("admin", "")
+        bc.login("admin", os.environ.get("REOLINK_PASSWORD", ""))
         print(bc.send(80, enc_type="aes"))
     finally:
         bc.close()
