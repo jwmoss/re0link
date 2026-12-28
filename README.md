@@ -1,7 +1,7 @@
 # re0link
 
-Reolink E1 Pro bugs, reported to Reolink in December 2026. All reproduce from
-public firmware.
+Reolink E1 Pro / E1 bugs, reported to Reolink in December 2026. All reproduce
+from public firmware.
 
 1. **Unsigned firmware update (CWE-347).** The updater checks only the pak
    magic, board ID, and CRC-32 — no signature, no secure boot, and "version
@@ -14,14 +14,23 @@ public firmware.
 
 ## Usage
 
-Root a factory-fresh E1 Pro (downloads the matching firmware, rebuilds it with
-a 1 KB static telnetd, flashes it):
+Root a factory-fresh E1 Pro or E1 (downloads the matching firmware, rebuilds it
+with a 1 KB static telnetd, flashes it):
 
 ```bash
 uv run main.py root <camera-ip>
 sleep 60
 nc <camera-ip> 23   # uid=0(root)
 ```
+
+The pak layout is picked from the stock pak itself (see Models below).
+
+### Models
+
+| Model | Hardware | Pak layout | CRC range |
+|---|---|---|---|
+| E1 Pro | `IPC_NT1NA45MP` (Novatek) | UBI `app` volume + rootfs | `data[0x728:]` + u32(2) + `data[0xC:0x34C]` |
+| E1 | `IPC_MS4NO24MPW` (SigmaStar SSC375) | plain squashfs `rootfs` | `data[0x584:]` + u32(2) + `data[0x0C:0x28C]` |
 
 Other entry points:
 
